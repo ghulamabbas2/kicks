@@ -5,24 +5,32 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+
+  /* Kicks brand palette — "Spec Sheet / Drop Board" */
+  --brand-paper: #f2efe6;
+  --brand-ink: #111114;
+  --brand-orange: #ff521c;
+  --brand-cobalt: #1b2fd4;
+  --brand-concrete: #8a867b;
+
+  --background: var(--brand-paper);
+  --foreground: var(--brand-ink);
+  --card: #fbfaf5;
+  --card-foreground: var(--brand-ink);
+  --popover: #fbfaf5;
+  --popover-foreground: var(--brand-ink);
+  --primary: var(--brand-orange);
+  --primary-foreground: #ffffff;
+  --secondary: #e6e2d6;
+  --secondary-foreground: var(--brand-ink);
+  --muted: #e6e2d6;
+  --muted-foreground: var(--brand-concrete);
+  --accent: var(--brand-cobalt);
+  --accent-foreground: #ffffff;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: #d9d4c6;
+  --input: #d9d4c6;
+  --ring: var(--brand-orange);
 }
 
 .dark {
@@ -51,6 +59,17 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Archivo Expanded', 'Archivo', ui-sans-serif, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  --color-paper: var(--brand-paper);
+  --color-ink: var(--brand-ink);
+  --color-orange: var(--brand-orange);
+  --color-cobalt: var(--brand-cobalt);
+  --color-concrete: var(--brand-concrete);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -79,5 +98,48 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* --- Drop marquee ---------------------------------------------------------- */
+@keyframes kicks-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.kicks-marquee-track {
+  display: inline-flex;
+  min-width: max-content;
+  animation: kicks-marquee 32s linear infinite;
+}
+
+/* --- Hero headline load reveal --------------------------------------------- */
+@keyframes kicks-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kicks-rise {
+  animation: kicks-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kicks-marquee-track {
+    animation: none;
+  }
+  .kicks-rise {
+    animation: none;
   }
 }

@@ -57,7 +57,7 @@ import { productService } from './product-service';
 
   ```ts
   throw new Error('Product not found'); // ✅
-  throw 'Product not found';            // ❌
+  throw 'Product not found'; // ❌
   ```
 
 ## Shared types

@@ -16,12 +16,12 @@ hot-reload in dev and in serverless-style environments).
 
 The core models are:
 
-| Model     | Purpose                                                                 |
-| --------- | ----------------------------------------------------------------------- |
-| `User`    | An account. Has a `role` of either `customer` or `admin`.               |
+| Model     | Purpose                                                                       |
+| --------- | ----------------------------------------------------------------------------- |
+| `User`    | An account. Has a `role` of either `customer` or `admin`.                     |
 | `Product` | A catalog item. Holds **variants**, each carrying its own `size` and `stock`. |
-| `Cart`    | A customer's in-progress selection of products.                         |
-| `Order`   | A placed order, linked to the user who owns it and carrying a `status`. |
+| `Cart`    | A customer's in-progress selection of products.                               |
+| `Order`   | A placed order, linked to the user who owns it and carrying a `status`.       |
 
 ## Schema conventions
 

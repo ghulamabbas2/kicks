@@ -33,24 +33,29 @@ Run this at the **start of every new feature, before any code is written**. Its 
 # <Feature name>
 
 ## Summary
+
 One or two sentences on what the feature does.
 
 ## Referenced docs
+
 - docs/architecture.md — <why relevant>
 - docs/database.md — <why relevant>
 - docs/api.md — <why relevant>
 - docs/<feature-area>.md — <why relevant>
 
 ## Server changes
+
 - `server/src/...` — created | changed — <what and why>
 - Models / schemas (shared) — <if any>
 - Routes / endpoints — <method + path, per docs/api.md>
 
 ## Client changes
+
 - `client/src/...` — created | changed — <what and why>
 - Pages / components / API calls — <what>
 
 ## QA Scenarios
+
 1. **Happy path** — <what the user does> → <what should happen>
 2. **Auth boundary** — <unauthenticated / bad token action> → <expected rejection>
 3. **Role boundary** — <customer attempts admin action, or vice versa> → <expected>

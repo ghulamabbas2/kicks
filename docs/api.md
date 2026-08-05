@@ -21,12 +21,12 @@ Resources are **plural nouns**:
 
 Standard HTTP verbs map to actions:
 
-| Verb     | Action                        | Example                    |
-| -------- | ----------------------------- | -------------------------- |
-| `GET`    | List / read                   | `GET /api/products`        |
-| `POST`   | Create                        | `POST /api/orders`         |
-| `PUT` / `PATCH` | Update                 | `PATCH /api/products/:id`  |
-| `DELETE` | Remove                        | `DELETE /api/products/:id` |
+| Verb            | Action      | Example                    |
+| --------------- | ----------- | -------------------------- |
+| `GET`           | List / read | `GET /api/products`        |
+| `POST`          | Create      | `POST /api/orders`         |
+| `PUT` / `PATCH` | Update      | `PATCH /api/products/:id`  |
+| `DELETE`        | Remove      | `DELETE /api/products/:id` |
 
 ### Status codes
 
@@ -49,7 +49,7 @@ Success:
 ```json
 {
   "success": true,
-  "data": { }
+  "data": {}
 }
 ```
 
@@ -70,11 +70,11 @@ Failure:
 
 Routes fall into three tiers (enforced by auth middleware — see [`auth.md`](auth.md)):
 
-| Tier         | Auth required        | Examples                                             |
-| ------------ | -------------------- | ---------------------------------------------------- |
-| **Public**   | None                 | Product listing (`GET /api/products`), product detail (`GET /api/products/:id`) |
-| **Customer** | Valid token          | Cart, checkout, own orders (`/api/cart`, `GET /api/orders`) |
-| **Admin**    | Valid token + `admin` role | Create/update/delete products, manage all orders |
+| Tier         | Auth required              | Examples                                                                        |
+| ------------ | -------------------------- | ------------------------------------------------------------------------------- |
+| **Public**   | None                       | Product listing (`GET /api/products`), product detail (`GET /api/products/:id`) |
+| **Customer** | Valid token                | Cart, checkout, own orders (`/api/cart`, `GET /api/orders`)                     |
+| **Admin**    | Valid token + `admin` role | Create/update/delete products, manage all orders                                |
 
 Customer routes only ever touch the signed-in user's own data; admin routes are gated by
 role. Both checks happen on the server and are never trusted from the client.

@@ -1,8 +1,18 @@
+import { Navigate, Route, Routes } from 'react-router';
+
+import { RootLayout } from '@/components/layout/root-layout';
+import { HomePage } from '@/pages/home';
+import { ShopPage } from '@/pages/shop';
+
 function App() {
   return (
-    <main className="flex min-h-screen items-center justify-center">
-      <h1 className="text-3xl font-bold">Kicks</h1>
-    </main>
+    <Routes>
+      <Route element={<RootLayout />}>
+        <Route index element={<HomePage />} />
+        <Route path="shop" element={<ShopPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   );
 }
 
