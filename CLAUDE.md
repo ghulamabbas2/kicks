@@ -39,3 +39,29 @@ Env setup: `cp server/.env.example server/.env` and `cp client/.env.example clie
 **shadcn/ui:** style `new-york`, base color `neutral`, CSS variables in `client/src/index.css`, Lucide icons. Add components from the `client/` directory: `npx shadcn@latest add <name>`. The `@` alias maps to `client/src` (configured in both `vite.config.ts` and tsconfig).
 
 **Linting:** a single flat `eslint.config.js` at the root scopes rules per workspace — Node globals for `server/`, browser globals for `client/` (plus react-hooks / react-refresh), both for `shared/`. `eslint-config-prettier` is applied last.
+
+## Live Docs (Context7)
+
+Before writing code that uses an external library, framework, SDK, or API — Express, Mongoose, React, Stripe, Zod, Vite, Tailwind, shadcn/ui, and any others — pull current documentation through Context7 **first**. Do not rely on training data for API signatures, configuration options, or version-specific behavior; those change between releases and stale knowledge produces subtly wrong code.
+
+- Start with `resolve-library-id` (unless an exact `/org/project` ID is already known), then `query-docs` scoped to the specific concept you're implementing.
+- Consult Context7 even when you're confident you know the API — verify, don't assume.
+- If Context7 has no entry for a library, **say so explicitly** before proceeding, then fall back to existing project code and other sources.
+
+## Doc Convention
+
+Whenever a new file is created in `/docs`, add it to the **Project Docs** section below with one line on what it covers and when to read it.
+
+### Project Docs
+
+- [`docs/architecture.md`](docs/architecture.md) — how the client, server, and shared layers fit together and the directory conventions for each. Read it before adding features or moving code, to place things in the right layer.
+- [`docs/database.md`](docs/database.md) — MongoDB/Mongoose setup: connection caching, the core models (User, Product, Cart, Order), schema conventions, and customer-vs-admin access rules. Read it before working with models, queries, or data access.
+- [`docs/ui.md`](docs/ui.md) — shadcn/ui + Tailwind conventions: where primitives live, how feature components compose them, storefront/admin layout patterns, and design tokens. Read it before building or restyling UI.
+- [`docs/auth.md`](docs/auth.md) — JWT auth flow, bcrypt password hashing, the customer/admin roles, and server-vs-client role enforcement. Read it before touching login/signup, protected routes, or role checks.
+- [`docs/api.md`](docs/api.md) — REST API conventions: `/api` versioning, resource naming, verb/status-code mapping, the uniform response shape, and public/customer/admin access tiers. Read it before adding or changing endpoints.
+- [`docs/coding-standards.md`](docs/coding-standards.md) — TypeScript/Prettier/ESLint conventions: strict mode, import order, function style, async/await, error handling, and shared-type rules. Read it before writing or reviewing code.
+- [`docs/errors-and-validation.md`](docs/errors-and-validation.md) — Zod validation at the route boundary with shared schemas, typed 400s for inline field errors, and the central Express error middleware. Read it before handling input or errors.
+- [`docs/payments.md`](docs/payments.md) — Stripe and cash-on-delivery flows, server-side payment confirmation (verified webhooks / admin action), and the separate order-status and payment-status fields. Read it before working on checkout, orders, or payments.
+- [`docs/admin.md`](docs/admin.md) — admin capabilities (products, orders, stats), what admins never see, the `/admin` route group, and server-enforced authorization. Read it before building admin features.
+- [`docs/security.md`](docs/security.md) — security baseline: secret management, CORS, helmet headers, rate limiting, JWT/bcrypt, webhook verification, and output escaping. Read it before handling secrets, auth, or untrusted input.
+- [`docs/git-conventions.md`](docs/git-conventions.md) — Conventional Commits, branch naming, and the branch-per-feature + PR-with-review workflow. Read it before committing, branching, or opening a PR.
