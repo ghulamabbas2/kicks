@@ -1,0 +1,4 @@
+// @kicks/shared — cross-cutting types and Zod schemas shared by server and client.
+// Add domain schemas/types here and re-export them from this barrel file.
+
+export {};
