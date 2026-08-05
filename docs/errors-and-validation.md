@@ -16,7 +16,7 @@ API and the client renders errors the same way everywhere.
 
 ```ts
 // /shared — defined once, imported by both sides
-export const CreateOrderSchema = z.object({ /* … */ });
+export const CreateOrderSchema = z.object({/* … */});
 export type CreateOrderInput = z.infer<typeof CreateOrderSchema>;
 ```
 

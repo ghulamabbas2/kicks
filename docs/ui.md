@@ -1,5 +1,10 @@
 # UI
 
+> **Before building or editing any frontend UI, use the `frontend-design` skill.**
+> Invoke it at the start of any work that creates or reshapes UI — pages, feature
+> components, layout, styling, or visual direction — and follow its guidance so the
+> result stays distinctive and intentional rather than templated.
+
 The Kicks interface is built with **shadcn/ui** primitives on top of **Tailwind CSS**.
 The visual direction draws from Shopify storefronts: clean, product-first, generous
 whitespace, and restrained typography that lets the products carry the page.

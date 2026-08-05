@@ -29,13 +29,13 @@ layer of types consumed by both.
 The server is the single source of truth for business rules and data access. Code is
 organized by responsibility:
 
-| Directory              | Responsibility                                                        |
-| ---------------------- | --------------------------------------------------------------------- |
-| `/server/routes`       | Route definitions — map HTTP paths and methods to controllers.        |
-| `/server/controllers`  | Request/response handling — parse input, call services, send results. |
-| `/server/models`       | Database models and schemas.                                          |
-| `/server/middleware`   | Cross-cutting request handling (auth, validation, error handling).    |
-| `/server/services`     | Business logic — the work the app actually does.                      |
+| Directory             | Responsibility                                                        |
+| --------------------- | --------------------------------------------------------------------- |
+| `/server/routes`      | Route definitions — map HTTP paths and methods to controllers.        |
+| `/server/controllers` | Request/response handling — parse input, call services, send results. |
+| `/server/models`      | Database models and schemas.                                          |
+| `/server/middleware`  | Cross-cutting request handling (auth, validation, error handling).    |
+| `/server/services`    | Business logic — the work the app actually does.                      |
 
 A typical request flows: **route → middleware → controller → service → model**, then
 back out through the controller as a JSON response.
@@ -45,11 +45,11 @@ back out through the controller as a JSON response.
 The client is a React + Vite SPA. It renders the UI and communicates with the server
 over the REST API only. Code is organized by role:
 
-| Directory                          | Responsibility                                          |
-| ---------------------------------- | ------------------------------------------------------- |
-| `/client/src/pages`                | Top-level pages / routed views.                         |
-| `/client/src/features/[feature]`   | Feature components, grouped by feature.                 |
-| `/client/src/components/ui`        | Reusable UI primitives.                                 |
+| Directory                        | Responsibility                          |
+| -------------------------------- | --------------------------------------- |
+| `/client/src/pages`              | Top-level pages / routed views.         |
+| `/client/src/features/[feature]` | Feature components, grouped by feature. |
+| `/client/src/components/ui`      | Reusable UI primitives.                 |
 
 ## Shared (`/shared`)
 
