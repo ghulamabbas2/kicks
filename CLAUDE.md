@@ -40,6 +40,14 @@ Env setup: `cp server/.env.example server/.env` and `cp client/.env.example clie
 
 **Linting:** a single flat `eslint.config.js` at the root scopes rules per workspace — Node globals for `server/`, browser globals for `client/` (plus react-hooks / react-refresh), both for `shared/`. `eslint-config-prettier` is applied last.
 
+## Live Docs (Context7)
+
+Before writing code that uses an external library, framework, SDK, or API — Express, Mongoose, React, Stripe, Zod, Vite, Tailwind, shadcn/ui, and any others — pull current documentation through Context7 **first**. Do not rely on training data for API signatures, configuration options, or version-specific behavior; those change between releases and stale knowledge produces subtly wrong code.
+
+- Start with `resolve-library-id` (unless an exact `/org/project` ID is already known), then `query-docs` scoped to the specific concept you're implementing.
+- Consult Context7 even when you're confident you know the API — verify, don't assume.
+- If Context7 has no entry for a library, **say so explicitly** before proceeding, then fall back to existing project code and other sources.
+
 ## Doc Convention
 
 Whenever a new file is created in `/docs`, add it to the **Project Docs** section below with one line on what it covers and when to read it.
