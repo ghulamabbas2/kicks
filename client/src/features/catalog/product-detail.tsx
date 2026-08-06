@@ -6,6 +6,8 @@ import type { PublicProduct } from '@kicks/shared';
 
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/use-auth';
+import { useCart } from '@/features/cart/use-cart';
+import { ApiError } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
 import { ProductGallery } from './product-gallery';
@@ -22,14 +24,16 @@ function sizeLabel(size: number): string {
 
 export function ProductDetail({ product }: ProductDetailProps): React.JSX.Element {
   const { user } = useAuth();
+  const { addItem } = useCart();
   const navigate = useNavigate();
   const [selectedSize, setSelectedSize] = useState<number | null>(null);
+  const [adding, setAdding] = useState(false);
 
   const hasVariants = product.variants.length > 0;
   const allSoldOut = hasVariants && product.variants.every((v) => v.stock <= 0);
   const galleryImages = product.images.length > 0 ? product.images : [product.image];
 
-  function handleAddToCart(): void {
+  async function handleAddToCart(): Promise<void> {
     if (selectedSize === null) {
       return;
     }
@@ -38,10 +42,19 @@ export function ProductDetail({ product }: ProductDetailProps): React.JSX.Elemen
       navigate('/login');
       return;
     }
-    // Cart persistence lands in a later feature; confirm the intent for now.
-    toast.success('Added to cart', {
-      description: `${product.name} · US ${sizeLabel(selectedSize)}`,
-    });
+    setAdding(true);
+    try {
+      await addItem(product.id, selectedSize, 1);
+      toast.success('Added to cart', {
+        description: `${product.name} · US ${sizeLabel(selectedSize)}`,
+      });
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError ? error.message : 'Could not add to cart. Please try again.',
+      );
+    } finally {
+      setAdding(false);
+    }
   }
 
   return (
@@ -99,10 +112,10 @@ export function ProductDetail({ product }: ProductDetailProps): React.JSX.Elemen
           <Button
             size="lg"
             className="w-full font-mono text-xs tracking-widest uppercase sm:w-auto"
-            disabled={!hasVariants || allSoldOut || selectedSize === null}
-            onClick={handleAddToCart}
+            disabled={!hasVariants || allSoldOut || selectedSize === null || adding}
+            onClick={() => void handleAddToCart()}
           >
-            {allSoldOut ? 'Sold out' : 'Add to cart'}
+            {allSoldOut ? 'Sold out' : adding ? 'Adding…' : 'Add to cart'}
           </Button>
           {!allSoldOut && selectedSize === null && hasVariants && (
             <p className="mt-3 font-mono text-[11px] tracking-wide text-concrete">

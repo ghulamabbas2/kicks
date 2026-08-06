@@ -1,6 +1,32 @@
+import { ShoppingBag } from 'lucide-react';
 import { Link, NavLink } from 'react-router';
 
+import { useCart } from '@/features/cart/use-cart';
+import { cn } from '@/lib/utils';
+
 import { UserMenu } from './user-menu';
+
+function CartLink(): React.JSX.Element {
+  const { cart } = useCart();
+  const { itemCount } = cart;
+
+  return (
+    <NavLink
+      to="/cart"
+      aria-label={itemCount > 0 ? `Bag, ${itemCount} items` : 'Bag'}
+      className={({ isActive }) =>
+        cn('relative transition-colors', isActive ? 'text-ink' : 'text-concrete hover:text-ink')
+      }
+    >
+      <ShoppingBag className="size-5" aria-hidden="true" />
+      {itemCount > 0 && (
+        <span className="absolute -top-2 -right-2 grid min-w-4 place-items-center rounded-full bg-orange px-1 text-[10px] leading-4 font-bold text-paper">
+          {itemCount}
+        </span>
+      )}
+    </NavLink>
+  );
+}
 
 export function SiteHeader(): React.JSX.Element {
   return (
@@ -28,6 +54,7 @@ export function SiteHeader(): React.JSX.Element {
           >
             New drop
           </NavLink>
+          <CartLink />
           <UserMenu />
         </nav>
       </div>
