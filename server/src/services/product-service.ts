@@ -5,8 +5,10 @@ import type {
   ProductListQuery,
   ProductListResult,
   ProductSort,
+  PublicProduct,
 } from '@kicks/shared';
 
+import { HttpError } from '../lib/http-error.js';
 import { Product } from '../models/product.js';
 
 const SORT_ORDER: Record<ProductSort, Record<string, 1 | -1>> = {
@@ -41,4 +43,17 @@ export async function listProducts(query: ProductListQuery): Promise<ProductList
       totalPages: Math.ceil(total / limit),
     },
   };
+}
+
+/**
+ * Fetches a single product by its unique slug for the public detail page. Throws a
+ * 404 HttpError when no product matches, so the central error handler returns the
+ * uniform not-found envelope.
+ */
+export async function getProductBySlug(slug: string): Promise<PublicProduct> {
+  const doc = await Product.findOne({ slug }).exec();
+  if (!doc) {
+    throw new HttpError(404, 'Product not found');
+  }
+  return doc.toPublic();
 }
