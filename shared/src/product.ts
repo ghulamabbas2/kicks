@@ -28,10 +28,14 @@ export interface PublicProduct {
   name: string;
   /** URL-friendly identifier, unique per product. */
   slug: string;
+  /** Marketing copy shown on the product detail page. */
+  description: string;
   /** Price in whole currency units (USD). */
   price: number;
-  /** Product image URL. */
+  /** Primary product image URL (used on the catalog card). */
   image: string;
+  /** Gallery image URLs shown on the detail page; `image` is typically the first. */
+  images: string[];
   /** Tailwind gradient classes shown behind the image (loading / fallback). */
   swatch: string;
   /** Sneaker style code, printed on the box label (e.g. "KX-142-ORG"). */
@@ -64,6 +68,15 @@ export const ProductListQuerySchema = z.object({
     .default(12),
 });
 export type ProductListQuery = z.infer<typeof ProductListQuerySchema>;
+
+/**
+ * Route-param contract for `GET /api/products/:slug`. Validated at the boundary so the
+ * controller receives a non-empty slug string.
+ */
+export const ProductSlugParamSchema = z.object({
+  slug: z.string().min(1, 'A product slug is required'),
+});
+export type ProductSlugParam = z.infer<typeof ProductSlugParamSchema>;
 
 /** Pagination metadata returned alongside a page of products. */
 export interface Pagination {

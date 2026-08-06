@@ -43,3 +43,17 @@ export function validateQuery<T>(schema: ZodType<T>) {
     next();
   };
 }
+
+// Same as `validate`, but for route params (e.g. `/:slug`). On success it replaces
+// req.params with the parsed, typed value so controllers get validated segments.
+export function validateParams<T>(schema: ZodType<T>) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const result = schema.safeParse(req.params);
+    if (!result.success) {
+      sendError(res, 400, 'Validation failed', toFieldErrors(result.error.issues));
+      return;
+    }
+    req.params = result.data as typeof req.params;
+    next();
+  };
+}

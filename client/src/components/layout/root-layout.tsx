@@ -1,5 +1,7 @@
 import { Outlet } from 'react-router';
 
+import { Toaster } from '@/components/ui/sonner';
+
 import { SiteFooter } from './site-footer';
 import { SiteHeader } from './site-header';
 
@@ -11,6 +13,7 @@ export function RootLayout(): React.JSX.Element {
         <Outlet />
       </main>
       <SiteFooter />
+      <Toaster position="bottom-right" />
     </div>
   );
 }

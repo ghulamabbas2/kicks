@@ -13,8 +13,10 @@ import {
 export interface ProductDocument {
   name: string;
   slug: string;
+  description: string;
   price: number;
   image: string;
+  images: string[];
   swatch: string;
   styleCode: string;
   colorway: string;
@@ -43,8 +45,10 @@ const productSchema = new Schema<
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
     slug: { type: String, required: true, unique: true, trim: true, lowercase: true, index: true },
+    description: { type: String, required: true, trim: true },
     price: { type: Number, required: true, min: 0 },
     image: { type: String, required: true },
+    images: { type: [String], required: true, default: [] },
     swatch: { type: String, required: true },
     styleCode: { type: String, required: true, trim: true },
     colorway: { type: String, required: true, trim: true },
@@ -68,8 +72,10 @@ const productSchema = new Schema<
           id: this._id.toString(),
           name: this.name,
           slug: this.slug,
+          description: this.description,
           price: this.price,
           image: this.image,
+          images: [...this.images],
           swatch: this.swatch,
           styleCode: this.styleCode,
           colorway: this.colorway,
