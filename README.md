@@ -32,7 +32,7 @@ cp client/.env.example client/.env
 # 3. Build shared types (server & client depend on them)
 npm run build:shared
 
-# 4. Run both apps (client on :5173, server on :5000)
+# 4. Run both apps (client on :5173, server on :4000)
 npm run dev
 ```
 
