@@ -2,4 +2,5 @@
 // Add domain schemas/types here and re-export them from this barrel file.
 
 export * from './auth.js';
+export * from './cart.js';
 export * from './product.js';

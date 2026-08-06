@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 
 import { RootLayout } from '@/components/layout/root-layout';
+import { CartPage } from '@/pages/cart';
 import { HomePage } from '@/pages/home';
 import { LoginPage } from '@/pages/login';
 import { ProductPage } from '@/pages/product';
@@ -14,6 +15,7 @@ function App() {
         <Route index element={<HomePage />} />
         <Route path="shop" element={<ShopPage />} />
         <Route path="products/:slug" element={<ProductPage />} />
+        <Route path="cart" element={<CartPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="signup" element={<SignupPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
