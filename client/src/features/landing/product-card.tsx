@@ -20,7 +20,9 @@ export function ProductCard({ product }: ProductCardProps): React.JSX.Element {
           {product.styleCode}
         </span>
 
-        <div className={cn('aspect-square w-full overflow-hidden bg-gradient-to-br', product.swatch)}>
+        <div
+          className={cn('aspect-square w-full overflow-hidden bg-gradient-to-br', product.swatch)}
+        >
           <img
             src={product.image}
             alt={product.name}

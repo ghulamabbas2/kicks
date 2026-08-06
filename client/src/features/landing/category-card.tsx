@@ -14,7 +14,10 @@ export function CategoryCard({ category }: CategoryCardProps): React.JSX.Element
       to={`/shop?category=${category.slug}`}
       className="group relative flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
     >
-      <div className={cn('absolute inset-0 bg-gradient-to-br', category.swatch)} aria-hidden="true" />
+      <div
+        className={cn('absolute inset-0 bg-gradient-to-br', category.swatch)}
+        aria-hidden="true"
+      />
       <img
         src={category.image}
         alt=""

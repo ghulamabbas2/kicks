@@ -1,5 +1,7 @@
 import { Link, NavLink } from 'react-router';
 
+import { UserMenu } from './user-menu';
+
 export function SiteHeader(): React.JSX.Element {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/70">
@@ -26,6 +28,7 @@ export function SiteHeader(): React.JSX.Element {
           >
             New drop
           </NavLink>
+          <UserMenu />
         </nav>
       </div>
     </header>

@@ -11,7 +11,7 @@ Kicks is a MERN + TypeScript monorepo managed with **npm workspaces** (`shared`,
 ```bash
 npm install               # install all workspace deps
 npm run build:shared      # REQUIRED before first dev/build — server & client import from @kicks/shared's dist/
-npm run dev               # run server (:5000) and client (:5173) together
+npm run dev               # run server (:4000) and client (:5173) together
 npm run dev:server        # Express API only (tsx watch)
 npm run dev:client        # Vite dev server only
 npm run build             # builds in order: shared → server → client
@@ -32,7 +32,7 @@ Env setup: `cp server/.env.example server/.env` and `cp client/.env.example clie
 - `server/` (`@kicks/server`) — Express + Node API. Dev uses `tsx watch`; production runs the compiled `dist/index.js`.
 - `client/` (`@kicks/client`) — React 18 + Vite 6 + Tailwind v4 + shadcn/ui.
 
-**Client ↔ server wiring:** the Vite dev server proxies `/api` → `http://localhost:5000` (see `client/vite.config.ts`), so client code should call same-origin `/api/...` in dev rather than an absolute URL. The server reads `CLIENT_ORIGIN` (comma-separated) for CORS.
+**Client ↔ server wiring:** the Vite dev server proxies `/api` → `http://localhost:4000` (see `client/vite.config.ts`), so client code should call same-origin `/api/...` in dev rather than an absolute URL. The server reads `CLIENT_ORIGIN` (comma-separated) for CORS.
 
 **TypeScript:** every workspace extends `tsconfig.base.json`, which is strict and enables `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, and `isolatedModules`. All packages are ESM (`"type": "module"`).
 
@@ -65,3 +65,4 @@ Whenever a new file is created in `/docs`, add it to the **Project Docs** sectio
 - [`docs/admin.md`](docs/admin.md) — admin capabilities (products, orders, stats), what admins never see, the `/admin` route group, and server-enforced authorization. Read it before building admin features.
 - [`docs/security.md`](docs/security.md) — security baseline: secret management, CORS, helmet headers, rate limiting, JWT/bcrypt, webhook verification, and output escaping. Read it before handling secrets, auth, or untrusted input.
 - [`docs/git-conventions.md`](docs/git-conventions.md) — Conventional Commits, branch naming, and the branch-per-feature + PR-with-review workflow. Read it before committing, branching, or opening a PR.
+- [`docs/testing.md`](docs/testing.md) — the two test layers: Jest/ts-jest unit tests (`*.test.ts`, next to the code) for pure functions, services, and Zod schemas; Playwright E2E specs (`*.spec.ts`, root config, CI, separate test DB) via the run-qa-suite skill. Read it before writing or running tests.

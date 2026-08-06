@@ -84,7 +84,10 @@ export function Hero(): React.JSX.Element {
       <div className="overflow-hidden border-t border-border bg-ink py-3 text-paper">
         <div className="kicks-marquee-track" aria-hidden="true">
           {[0, 1].map((copy) => (
-            <ul key={copy} className="flex items-center gap-8 pr-8 font-mono text-sm tracking-widest uppercase">
+            <ul
+              key={copy}
+              className="flex items-center gap-8 pr-8 font-mono text-sm tracking-widest uppercase"
+            >
               {dropTicker.map((label) => (
                 <li key={`${copy}-${label}`} className="flex items-center gap-8">
                   <span className="text-orange">◆</span>
