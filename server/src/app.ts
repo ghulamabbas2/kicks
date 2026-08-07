@@ -39,7 +39,13 @@ export function createApp(): Express {
           'script-src': ["'self'", 'https://js.stripe.com'],
           'frame-src': ["'self'", 'https://js.stripe.com', 'https://hooks.stripe.com'],
           'connect-src': ["'self'", 'https://api.stripe.com'],
-          'img-src': ["'self'", 'data:', 'https://res.cloudinary.com'],
+          'img-src': [
+            "'self'",
+            'data:',
+            'https://res.cloudinary.com',
+            // Seeded/demo catalog images are hosted on Unsplash.
+            'https://images.unsplash.com',
+          ],
           // Only force HTTPS upgrades in production; leaving it on breaks plain-http local dev.
           'upgrade-insecure-requests': env.isProduction ? [] : null,
         },
