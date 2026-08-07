@@ -16,6 +16,26 @@ export const ORDER_STATUSES = [
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
+/**
+ * Allowed order-status transitions ("cancel until shipped", see docs/payments.md). An order
+ * moves forward through the fulfillment chain and can be cancelled any time before it ships;
+ * `delivered` and `cancelled` are terminal. This is the single source of truth for both the
+ * server (which rejects illegal transitions) and the client (which offers only legal ones).
+ */
+export const ORDER_STATUS_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
+  pending: ['paid', 'cancelled'],
+  paid: ['processing', 'cancelled'],
+  processing: ['shipped', 'cancelled'],
+  shipped: ['delivered'],
+  delivered: [],
+  cancelled: [],
+};
+
+/** Whether an order may move from `from` to `to` under the transition rules above. */
+export function canTransitionOrderStatus(from: OrderStatus, to: OrderStatus): boolean {
+  return ORDER_STATUS_TRANSITIONS[from].includes(to);
+}
+
 /** Whether money has been collected, independent of fulfillment (see docs/payments.md). */
 export const PAYMENT_STATUSES = ['pending', 'paid'] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
@@ -83,3 +103,36 @@ export interface CreateOrderResult {
   order: PublicOrder;
   clientSecret?: string;
 }
+
+/** The customer an order belongs to, as surfaced to admins (never a password). */
+export interface AdminOrderCustomer {
+  id: string;
+  name: string;
+  email: string;
+}
+
+/**
+ * An order as seen in the admin console: everything on a `PublicOrder` plus who placed it
+ * and when it was last updated. Admin-only — the customer endpoints never return this.
+ */
+export interface AdminOrder extends PublicOrder {
+  customer: AdminOrderCustomer;
+  /** ISO timestamp the order was last updated (e.g. its last status change). */
+  updatedAt: string;
+}
+
+/**
+ * Body contract for `PATCH /api/orders/admin/:id/status`. Only checks the value is a known
+ * status; whether the *transition* is legal depends on the order's current status and is
+ * enforced in the service (see canTransitionOrderStatus).
+ */
+export const UpdateOrderStatusSchema = z.object({
+  status: z.enum(ORDER_STATUSES),
+});
+export type UpdateOrderStatusInput = z.infer<typeof UpdateOrderStatusSchema>;
+
+/** Route-param contract for admin `/:id` order routes (admin acts by id). */
+export const OrderIdParamSchema = z.object({
+  id: z.string().min(1, 'An order id is required'),
+});
+export type OrderIdParam = z.infer<typeof OrderIdParamSchema>;

@@ -5,7 +5,10 @@ import { NavLink, Outlet } from 'react-router';
 
 import { cn } from '@/lib/utils';
 
-const ADMIN_NAV = [{ to: '/admin/products', label: 'Products' }];
+const ADMIN_NAV = [
+  { to: '/admin/products', label: 'Products' },
+  { to: '/admin/orders', label: 'Orders' },
+];
 
 export function AdminLayout(): React.JSX.Element {
   return (
