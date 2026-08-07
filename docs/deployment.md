@@ -37,6 +37,12 @@ Because the client is served **same-origin**, the browser calls `/api/...` direc
 CORS never applies to the app itself. The Express `helmet` CSP is widened just enough to
 allow **Stripe.js** and **Cloudinary** images (see [`security.md`](security.md)).
 
+> **Build-time vs. runtime vars.** Because the client is built on the dyno,
+> Vite inlines every `VITE_`-prefixed config var into the bundle **at build time** —
+> they must exist as Heroku config vars **before the build runs**, and changing one
+> requires a redeploy (a plain `heroku restart` won't pick it up). Server vars
+> (`MONGODB_URI`, `STRIPE_SECRET_KEY`, …) are read at **runtime**, so a restart is enough.
+
 ## Production
 
 - A **long-lived app** on an **Eco dyno**.
@@ -78,10 +84,9 @@ deploys and the pipeline's Review Apps, so a red build never ships.
    with **wait for CI**.
 3. Enable **Review Apps** on the pipeline (destroy on PR merge/close, create on open) —
    they read `app.json`.
-4. Set **config vars** on the production app and on the Review App config: `MONGODB_URI`,
-   `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and the `CLOUDINARY_*` keys. `JWT_SECRET`
-   is auto-generated per app by `app.json`. Keep production and preview `MONGODB_URI`
-   pointed at **different** Atlas databases.
+4. Set **config vars** on the production app and on the Review App config (see the
+   table below). `JWT_SECRET` is auto-generated per app by `app.json`. Keep production
+   and preview `MONGODB_URI` pointed at **different** Atlas databases.
 
 ## Data (MongoDB Atlas)
 
@@ -90,12 +95,38 @@ deploys and the pipeline's Review Apps, so a red build never ships.
 - The database is chosen by the **`MONGODB_URI`** config var — production sets the
   production URI; each Review App inherits a throwaway one from `app.json`.
 
-## Secrets
+## Config vars
 
-- All secrets live in **Heroku config vars**, **never in the repo** (see
-  [`security.md`](security.md)).
-- `MONGODB_URI` and any other keys are set per environment (production vs. each Review
-  App), so no secret is shared into version control.
+All secrets live in **Heroku config vars**, **never in the repo** (see
+[`security.md`](security.md)), and are set per environment so nothing is shared into
+version control.
+
+| Var                           | Scope          | Set by                    | Notes                                                                                                                                  |
+| ----------------------------- | -------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                    | server         | `app.json` (`production`) | Enables static-client serving + HTTPS upgrades.                                                                                        |
+| `NPM_CONFIG_PRODUCTION`       | build          | `app.json` (`false`)      | Keeps dev deps available during the build.                                                                                             |
+| `JWT_SECRET`                  | server         | `app.json` (generated)    | Auto-generated per app.                                                                                                                |
+| `JWT_EXPIRES_IN`              | server         | `app.json` (`7d`)         | —                                                                                                                                      |
+| `AUTH_COOKIE_NAME`            | server         | `app.json` (`token`)      | —                                                                                                                                      |
+| `MONGODB_URI`                 | server         | **you**                   | **Different** DB for prod vs. each preview.                                                                                            |
+| `STRIPE_SECRET_KEY`           | server         | **you**                   | `sk_...` — server only.                                                                                                                |
+| `STRIPE_WEBHOOK_SECRET`       | server         | **you**                   | `whsec_...` from the Stripe webhook endpoint.                                                                                          |
+| `CLOUDINARY_CLOUD_NAME`       | server         | **you**                   | —                                                                                                                                      |
+| `CLOUDINARY_API_KEY`          | server         | **you**                   | —                                                                                                                                      |
+| `CLOUDINARY_API_SECRET`       | server         | **you**                   | —                                                                                                                                      |
+| `VITE_STRIPE_PUBLISHABLE_KEY` | **build-time** | **you**                   | `pk_...` — public, baked into the client bundle. Must match the mode (test/live) of `STRIPE_SECRET_KEY`; changing it needs a redeploy. |
+
+`VITE_`-prefixed vars are the only client-side ones, and they are inlined at build
+time — set them **before** the build (see the build-time note above). Everything else is
+read by the server at runtime.
+
+### GitHub secret (for the PR-comment bot)
+
+One secret lives on the **GitHub** side, not Heroku: `HEROKU_API_KEY`, a Heroku
+authorization token used by [`.github/workflows/review-app-comment.yml`](../.github/workflows/review-app-comment.yml)
+to look up a PR's Review App URL and post it as a comment. Create it with
+`heroku authorizations:create` and store it via `gh secret set HEROKU_API_KEY`. The CI
+workflow itself needs **no** secrets.
 
 ## Quick reference
 
