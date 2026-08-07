@@ -1,0 +1,81 @@
+{
+  "name": "kicks",
+  "description": "Kicks — MERN + TypeScript storefront. One Heroku app: Express serves the REST API and the built React + Vite client.",
+  "repository": "https://github.com/ghulamabbas2/kicks",
+  "keywords": ["node", "express", "react", "vite", "mongodb", "typescript"],
+  "stack": "heroku-24",
+  "buildpacks": [{ "url": "heroku/nodejs" }],
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "eco"
+    }
+  },
+  "env": {
+    "NODE_ENV": {
+      "description": "Node environment. Enables serving the built client and HTTPS upgrades.",
+      "value": "production"
+    },
+    "NPM_CONFIG_PRODUCTION": {
+      "description": "Install devDependencies during the build so tsc/vite are available; Heroku prunes them afterward.",
+      "value": "false"
+    },
+    "CLIENT_ORIGIN": {
+      "description": "Comma-separated allowed CORS origins. The client is same-origin, so this is only needed for extra trusted origins.",
+      "required": false
+    },
+    "MONGODB_URI": {
+      "description": "MongoDB Atlas connection string for the PRODUCTION database.",
+      "required": true
+    },
+    "JWT_SECRET": {
+      "description": "Secret used to sign auth JWTs. Generated per app so it is never committed.",
+      "generator": "secret"
+    },
+    "JWT_EXPIRES_IN": {
+      "description": "JWT lifetime (jsonwebtoken timespan).",
+      "value": "7d"
+    },
+    "AUTH_COOKIE_NAME": {
+      "description": "Name of the httpOnly auth cookie.",
+      "value": "token"
+    },
+    "STRIPE_SECRET_KEY": {
+      "description": "Stripe secret key.",
+      "required": true
+    },
+    "STRIPE_WEBHOOK_SECRET": {
+      "description": "Stripe webhook signing secret (whsec_...).",
+      "required": true
+    },
+    "CLOUDINARY_CLOUD_NAME": {
+      "description": "Cloudinary cloud name for product image uploads.",
+      "required": true
+    },
+    "CLOUDINARY_API_KEY": {
+      "description": "Cloudinary API key.",
+      "required": true
+    },
+    "CLOUDINARY_API_SECRET": {
+      "description": "Cloudinary API secret.",
+      "required": true
+    }
+  },
+  "environments": {
+    "review": {
+      "addons": [],
+      "formation": {
+        "web": {
+          "quantity": 1,
+          "size": "eco"
+        }
+      },
+      "env": {
+        "MONGODB_URI": {
+          "description": "Throwaway MongoDB Atlas database for this PR preview — MUST NOT be the production DB. Set on the pipeline's Review App config so every preview inherits an isolated database.",
+          "required": true
+        }
+      }
+    }
+  }
+}
