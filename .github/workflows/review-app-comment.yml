@@ -1,0 +1,99 @@
+name: Review App comment
+
+# Posts (and keeps updated) a PR comment with this pull request's Heroku Review App
+# URL. Heroku creates the review app asynchronously after the PR opens, so this polls
+# the Heroku API until the app is built, then upserts a single sticky comment.
+#
+# Requires one repo secret: HEROKU_API_KEY (a Heroku authorization token).
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+# Only the latest run per PR needs to comment.
+concurrency:
+  group: review-app-comment-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  pull-requests: write
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    # Skip forks — they don't have access to secrets.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+          PIPELINE_NAME: kicks
+        with:
+          script: |
+            const marker = '<!-- heroku-review-app -->';
+            const prNumber = context.payload.pull_request.number;
+            const token = process.env.HEROKU_API_KEY;
+            if (!token) {
+              core.warning('HEROKU_API_KEY not set — skipping review-app comment.');
+              return;
+            }
+
+            const heroku = (path) =>
+              fetch(`https://api.heroku.com${path}`, {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  Accept: 'application/vnd.heroku+json; version=3',
+                },
+              }).then(async (r) => {
+                if (!r.ok) throw new Error(`Heroku ${path} -> ${r.status} ${await r.text()}`);
+                return r.json();
+              });
+
+            const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+
+            // Resolve the pipeline id from its name.
+            const pipeline = await heroku(`/pipelines/${process.env.PIPELINE_NAME}`);
+
+            // Poll for this PR's review app to finish building (~10 min max).
+            let reviewApp = null;
+            for (let i = 0; i < 20; i++) {
+              const apps = await heroku(`/pipelines/${pipeline.id}/review-apps`);
+              const match = apps.find((a) => a.pr_number === prNumber);
+              if (match && ['created', 'errored'].includes(match.status)) {
+                reviewApp = match;
+                break;
+              }
+              await sleep(30000);
+            }
+
+            let body;
+            if (!reviewApp) {
+              body = `${marker}\n⏳ **Review App** is still building… it will be linked here once ready.`;
+            } else if (reviewApp.status === 'errored') {
+              body = `${marker}\n❌ **Review App failed to build.** Check the pipeline's Review Apps in the Heroku dashboard.`;
+            } else {
+              const app = await heroku(`/apps/${reviewApp.app.id}`);
+              body = `${marker}\n🚀 **Review App deployed:** ${app.web_url}\n\nThis preview auto-updates on new commits and is destroyed when the PR is merged or closed.`;
+            }
+
+            // Upsert a single sticky comment identified by the marker.
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prNumber,
+            });
+            const existing = comments.find((c) => c.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: prNumber,
+                body,
+              });
+            }
