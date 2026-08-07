@@ -25,4 +25,6 @@ export const env = {
   jwtSecret: required('JWT_SECRET'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
   authCookieName: process.env.AUTH_COOKIE_NAME ?? 'token',
+  stripeSecretKey: required('STRIPE_SECRET_KEY'),
+  stripeWebhookSecret: required('STRIPE_WEBHOOK_SECRET'),
 } as const;

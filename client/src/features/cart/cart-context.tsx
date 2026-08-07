@@ -18,6 +18,8 @@ interface CartContextValue {
   addItem: (productId: string, size: number, quantity?: number) => Promise<void>;
   updateQuantity: (productId: string, size: number, quantity: number) => Promise<void>;
   removeItem: (productId: string, size: number) => Promise<void>;
+  /** Re-fetches the cart from the server — used after checkout clears it. */
+  refresh: () => Promise<void>;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -84,9 +86,14 @@ export function CartProvider({ children }: { children: React.ReactNode }): React
     setCart(next);
   }, []);
 
+  const refresh = useCallback(async (): Promise<void> => {
+    const next = await api.get<PublicCart>('/cart');
+    setCart(next);
+  }, []);
+
   const value = useMemo<CartContextValue>(
-    () => ({ cart, loading, addItem, updateQuantity, removeItem }),
-    [cart, loading, addItem, updateQuantity, removeItem],
+    () => ({ cart, loading, addItem, updateQuantity, removeItem, refresh }),
+    [cart, loading, addItem, updateQuantity, removeItem, refresh],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

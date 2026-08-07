@@ -1,5 +1,4 @@
-import { Link } from 'react-router';
-import { toast } from 'sonner';
+import { Link, useNavigate } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/use-auth';
@@ -30,6 +29,7 @@ function EmptyState({
 export function CartPage(): React.JSX.Element {
   const { user, loading: authLoading } = useAuth();
   const { cart, loading } = useCart();
+  const navigate = useNavigate();
 
   const isEmpty = cart.items.length === 0;
 
@@ -94,7 +94,7 @@ export function CartPage(): React.JSX.Element {
               <Button
                 size="lg"
                 className="mt-6 w-full font-mono text-xs tracking-widest uppercase"
-                onClick={() => toast('Checkout is coming soon')}
+                onClick={() => navigate('/checkout')}
               >
                 Checkout
               </Button>

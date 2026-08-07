@@ -9,6 +9,7 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { apiRouter } from './routes/index.js';
+import { stripeWebhookRouter } from './routes/stripe-webhook.js';
 
 export function createApp(): Express {
   const app = express();
@@ -23,6 +24,10 @@ export function createApp(): Express {
       credentials: true,
     }),
   );
+  // The Stripe webhook needs the raw request body for signature verification, so it must be
+  // mounted BEFORE the global JSON parser (see routes/stripe-webhook.ts, docs/payments.md).
+  app.use('/api/webhooks/stripe', stripeWebhookRouter);
+
   app.use(express.json());
   app.use(cookieParser());
 
