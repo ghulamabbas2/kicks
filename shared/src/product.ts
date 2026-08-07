@@ -78,6 +78,67 @@ export const ProductSlugParamSchema = z.object({
 });
 export type ProductSlugParam = z.infer<typeof ProductSlugParamSchema>;
 
+/** A hex color like `#1a1a1a` or `#abc`. */
+const HEX_COLOR = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+
+/** A URL-friendly slug: lowercase words joined by single hyphens. */
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/**
+ * A single size variant with its own stock. Both are non-negative; stock is a whole
+ * number. Validated on the admin form and re-validated by the server (docs/admin.md).
+ */
+export const ProductVariantSchema = z.object({
+  size: z.number({ invalid_type_error: 'Size is required' }).min(0, 'Size cannot be negative'),
+  stock: z
+    .number({ invalid_type_error: 'Stock is required' })
+    .int('Stock must be a whole number')
+    .min(0, 'Stock cannot be negative'),
+});
+
+/**
+ * The full editable product payload. Every required Product field is captured so a
+ * created product renders correctly on the storefront. `slug` is optional — the server
+ * derives it from the name when omitted. Prices and per-size stock are non-negative.
+ */
+export const CreateProductSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required').max(120, 'Name is too long'),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(SLUG_PATTERN, 'Use lowercase letters, numbers, and hyphens')
+    .optional(),
+  description: z.string().trim().min(1, 'Description is required'),
+  price: z.number({ invalid_type_error: 'Price is required' }).min(0, 'Price cannot be negative'),
+  // The primary image is optional on input — the server derives it from the first of
+  // `images` when omitted. At least one image is required.
+  image: z.string().url('Each image must be a valid URL').optional(),
+  images: z
+    .array(z.string().url('Each image must be a valid URL'))
+    .min(1, 'Upload at least one image'),
+  // Tailwind gradient shown behind the image; optional — the server defaults it.
+  swatch: z.string().trim().optional(),
+  styleCode: z.string().trim().min(1, 'Style code is required'),
+  colorway: z.string().trim().min(1, 'Colorway is required'),
+  colorwayDots: z
+    .array(z.string().regex(HEX_COLOR, 'Use a hex color like #1a1a1a'))
+    .length(3, 'Provide exactly 3 colors'),
+  category: z.enum(PRODUCT_CATEGORIES),
+  variants: z.array(ProductVariantSchema).min(1, 'Add at least one size variant'),
+});
+export type CreateProductInput = z.infer<typeof CreateProductSchema>;
+
+/** PATCH payload — every field optional; the same rules apply to whatever is provided. */
+export const UpdateProductSchema = CreateProductSchema.partial();
+export type UpdateProductInput = z.infer<typeof UpdateProductSchema>;
+
+/** Route-param contract for admin `/:id` product routes (admin acts by id, not slug). */
+export const ProductIdParamSchema = z.object({
+  id: z.string().min(1, 'A product id is required'),
+});
+export type ProductIdParam = z.infer<typeof ProductIdParamSchema>;
+
 /** Pagination metadata returned alongside a page of products. */
 export interface Pagination {
   page: number;

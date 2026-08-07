@@ -1,7 +1,7 @@
 // Header account control. Logged out: a "Log in" link. Logged in: an initials
 // badge that opens a dropdown showing the account and a Log out action.
 import { useState } from 'react';
-import { LogOut, Package } from 'lucide-react';
+import { LayoutDashboard, LogOut, Package } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 
 import {
@@ -74,6 +74,14 @@ export function UserMenu(): React.JSX.Element {
             My orders
           </Link>
         </DropdownMenuItem>
+        {user.role === 'admin' && (
+          <DropdownMenuItem asChild className="rounded-none font-mono text-xs tracking-wide">
+            <Link to="/admin/products">
+              <LayoutDashboard aria-hidden="true" />
+              Admin
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator className="bg-ink/10" />
         <DropdownMenuItem
           disabled={signingOut}

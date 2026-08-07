@@ -1,6 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router';
 
+import { RequireAdmin } from '@/components/auth/require-admin';
+import { AdminLayout } from '@/components/layout/admin-layout';
 import { RootLayout } from '@/components/layout/root-layout';
+import { AdminProductsPage } from '@/pages/admin-products';
 import { CartPage } from '@/pages/cart';
 import { CheckoutPage } from '@/pages/checkout';
 import { HomePage } from '@/pages/home';
@@ -26,6 +29,14 @@ function App() {
         <Route path="orders/:id" element={<OrderDetailPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="signup" element={<SignupPage />} />
+
+        <Route element={<RequireAdmin />}>
+          <Route path="admin" element={<AdminLayout />}>
+            <Route index element={<Navigate to="/admin/products" replace />} />
+            <Route path="products" element={<AdminProductsPage />} />
+          </Route>
+        </Route>
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

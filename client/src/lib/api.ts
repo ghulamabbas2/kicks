@@ -28,10 +28,16 @@ interface ErrorEnvelope {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  // For multipart uploads let the browser set the Content-Type (with its boundary);
+  // for everything else we send JSON.
+  const isFormData = init?.body instanceof FormData;
   const res = await fetch(`/api${path}`, {
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
     ...init,
+    headers: {
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+      ...init?.headers,
+    },
   });
 
   let body: SuccessEnvelope<T> | ErrorEnvelope | null = null;
@@ -57,4 +63,6 @@ export const api = {
   patch: <T>(path: string, data?: unknown): Promise<T> =>
     request<T>(path, { method: 'PATCH', body: data ? JSON.stringify(data) : undefined }),
   del: <T>(path: string): Promise<T> => request<T>(path, { method: 'DELETE' }),
+  upload: <T>(path: string, form: FormData): Promise<T> =>
+    request<T>(path, { method: 'POST', body: form }),
 };
