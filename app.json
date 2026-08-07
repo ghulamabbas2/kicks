@@ -69,12 +69,6 @@
           "quantity": 1,
           "size": "eco"
         }
-      },
-      "env": {
-        "MONGODB_URI": {
-          "description": "Throwaway MongoDB Atlas database for this PR preview — MUST NOT be the production DB. Set on the pipeline's Review App config so every preview inherits an isolated database.",
-          "required": true
-        }
       }
     }
   }
