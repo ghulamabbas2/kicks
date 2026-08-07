@@ -5,14 +5,23 @@
 // verified webhook, per docs/payments.md).
 import { Types } from 'mongoose';
 
-import type { CreateOrderInput, CreateOrderResult, PublicOrder } from '@kicks/shared';
+import {
+  canTransitionOrderStatus,
+  type AdminOrder,
+  type AdminOrderCustomer,
+  type CreateOrderInput,
+  type CreateOrderResult,
+  type OrderStatus,
+  type PublicOrder,
+} from '@kicks/shared';
 
 import { HttpError } from '../lib/http-error.js';
 import { stripe } from '../lib/stripe.js';
 import { Cart } from '../models/cart.js';
 import { Order } from '../models/order.js';
-import { Product } from '../models/product.js';
 import type { OrderItemSubdocument } from '../models/order.js';
+import { Product } from '../models/product.js';
+import { User } from '../models/user.js';
 
 /** A line resolved against a live product, ready to be snapshotted onto the order. */
 interface ResolvedLine {
@@ -183,4 +192,81 @@ export async function markOrderPaidByPaymentIntent(paymentIntentId: string): Pro
   order.paymentStatus = 'paid';
   order.status = 'paid';
   await order.save();
+}
+
+// ── Admin ──────────────────────────────────────────────────────────────────────
+// These operate across all users' orders and are reached only through admin-gated
+// routes (see docs/admin.md). The customer name/email are surfaced for the console.
+
+/** Builds the admin-facing customer summary; tolerates a since-deleted user. */
+function buildCustomer(
+  userId: Types.ObjectId,
+  user: { name: string; email: string } | null,
+): AdminOrderCustomer {
+  return {
+    id: userId.toString(),
+    name: user?.name ?? 'Deleted user',
+    email: user?.email ?? '',
+  };
+}
+
+/** Lists every order (all users), newest first, with its customer — admin only. */
+export async function listAllOrders(): Promise<AdminOrder[]> {
+  const orders = await Order.find().sort({ createdAt: -1 }).exec();
+  if (orders.length === 0) {
+    return [];
+  }
+  const userIds = [...new Set(orders.map((order) => order.user.toString()))];
+  const users = await User.find({ _id: { $in: userIds } }, 'name email').exec();
+  const byId = new Map(users.map((user) => [user._id.toString(), user] as const));
+  return orders.map((order) =>
+    order.toAdmin(buildCustomer(order.user, byId.get(order.user.toString()) ?? null)),
+  );
+}
+
+/**
+ * Advances an order's fulfillment status (admin only). Rejects an unknown id (404) and any
+ * transition not allowed from the current status (409, see canTransitionOrderStatus). Does
+ * not touch payment status — the two are independent (docs/payments.md).
+ */
+export async function updateOrderStatus(orderId: string, status: OrderStatus): Promise<AdminOrder> {
+  if (!Types.ObjectId.isValid(orderId)) {
+    throw new HttpError(404, 'Order not found');
+  }
+  const order = await Order.findById(orderId).exec();
+  if (!order) {
+    throw new HttpError(404, 'Order not found');
+  }
+  if (order.status !== status && !canTransitionOrderStatus(order.status, status)) {
+    throw new HttpError(409, `Cannot change order status from ${order.status} to ${status}`);
+  }
+  order.status = status;
+  await order.save();
+  const user = await User.findById(order.user, 'name email').exec();
+  return order.toAdmin(buildCustomer(order.user, user));
+}
+
+/**
+ * Marks a cash-on-delivery order as paid after the admin has collected cash (docs/payments.md).
+ * Flips only payment status — never the fulfillment status. Rejects non-COD orders and orders
+ * that are already paid (409). Stripe orders are marked paid solely by the verified webhook.
+ */
+export async function markOrderPaidByAdmin(orderId: string): Promise<AdminOrder> {
+  if (!Types.ObjectId.isValid(orderId)) {
+    throw new HttpError(404, 'Order not found');
+  }
+  const order = await Order.findById(orderId).exec();
+  if (!order) {
+    throw new HttpError(404, 'Order not found');
+  }
+  if (order.paymentMethod !== 'cod') {
+    throw new HttpError(409, 'Only cash-on-delivery orders can be marked paid here');
+  }
+  if (order.paymentStatus === 'paid') {
+    throw new HttpError(409, 'This order is already paid');
+  }
+  order.paymentStatus = 'paid';
+  await order.save();
+  const user = await User.findById(order.user, 'name email').exec();
+  return order.toAdmin(buildCustomer(order.user, user));
 }

@@ -9,6 +9,8 @@ import {
   ORDER_STATUSES,
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
+  type AdminOrder,
+  type AdminOrderCustomer,
   type OrderStatus,
   type PaymentMethod,
   type PaymentStatus,
@@ -41,6 +43,7 @@ export interface OrderDocument {
 
 interface OrderMethods {
   toPublic(): PublicOrder;
+  toAdmin(customer: AdminOrderCustomer): AdminOrder;
 }
 
 const orderItemSchema = new Schema<OrderItemSubdocument>(
@@ -116,6 +119,16 @@ const orderSchema = new Schema<
             phone: this.shippingAddress.phone,
           },
           createdAt: this.createdAt.toISOString(),
+        };
+      },
+      // Admin view: the public order plus who placed it and when it last changed. The
+      // customer is passed in (resolved from the populated/looked-up User) so the model
+      // stays decoupled from how the caller loads it.
+      toAdmin(customer: AdminOrderCustomer): AdminOrder {
+        return {
+          ...this.toPublic(),
+          customer,
+          updatedAt: this.updatedAt.toISOString(),
         };
       },
     },
