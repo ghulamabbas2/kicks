@@ -12,7 +12,7 @@ export function SiteFooter(): React.JSX.Element {
             <Link to="/shop" className="text-paper/70 transition-colors hover:text-orange">
               Shop
             </Link>
-            <Link to="/" className="text-paper/70 transition-colors hover:text-orange">
+            <Link to="/about" className="text-paper/70 transition-colors hover:text-orange">
               About
             </Link>
             <Link to="/" className="text-paper/70 transition-colors hover:text-orange">

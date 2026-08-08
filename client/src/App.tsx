@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { RequireAdmin } from '@/components/auth/require-admin';
 import { AdminLayout } from '@/components/layout/admin-layout';
 import { RootLayout } from '@/components/layout/root-layout';
+import { AboutPage } from '@/pages/about';
 import { AdminDashboardPage } from '@/pages/admin-dashboard';
 import { AdminOrderDetailPage } from '@/pages/admin-order-detail';
 import { AdminOrdersPage } from '@/pages/admin-orders';
@@ -24,6 +25,7 @@ function App() {
       <Route element={<RootLayout />}>
         <Route index element={<HomePage />} />
         <Route path="shop" element={<ShopPage />} />
+        <Route path="about" element={<AboutPage />} />
         <Route path="products/:slug" element={<ProductPage />} />
         <Route path="cart" element={<CartPage />} />
         <Route path="checkout" element={<CheckoutPage />} />
