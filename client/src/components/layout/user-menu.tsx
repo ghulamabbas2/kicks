@@ -76,7 +76,7 @@ export function UserMenu(): React.JSX.Element {
         </DropdownMenuItem>
         {user.role === 'admin' && (
           <DropdownMenuItem asChild className="rounded-none font-mono text-xs tracking-wide">
-            <Link to="/admin/products">
+            <Link to="/admin/dashboard">
               <LayoutDashboard aria-hidden="true" />
               Admin
             </Link>
