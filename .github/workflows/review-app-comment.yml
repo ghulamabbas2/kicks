@@ -1,17 +1,25 @@
 name: Review App comment
 
-# Posts (and keeps updated) a PR comment with this pull request's Heroku Review App
-# URL. Heroku creates the review app asynchronously after the PR opens, so this polls
-# the Heroku API until the app is built, then upserts a single sticky comment.
+# Posts (and keeps updated) a PR comment with this pull request's Heroku Review App URL.
+#
+# Review apps are configured to deploy only AFTER CI is green (see docs/deployment.md), so
+# Heroku doesn't start building until the CI run succeeds. This workflow therefore triggers
+# on CI completing successfully (via workflow_run) rather than on `pull_request` — otherwise
+# it would poll for ~10 minutes while Heroku is still waiting for CI, time out, and find
+# nothing. Starting after green CI aligns the poll window with the actual build.
 #
 # Requires one repo secret: HEROKU_API_KEY (a Heroku authorization token).
+#
+# NOTE: workflow_run always runs the copy of this file on the default branch, so changes here
+# take effect only once merged to main.
 on:
-  pull_request:
-    types: [opened, reopened, synchronize]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
 
-# Only the latest run per PR needs to comment.
+# Only the latest run per branch needs to comment.
 concurrency:
-  group: review-app-comment-${{ github.event.pull_request.number }}
+  group: review-app-comment-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
 permissions:
@@ -20,8 +28,11 @@ permissions:
 jobs:
   comment:
     runs-on: ubuntu-latest
-    # Skip forks — they don't have access to secrets.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # Only for successful CI runs on same-repo pull requests (forks can't use secrets).
+    if: >
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     steps:
       - uses: actions/github-script@v7
         env:
@@ -30,10 +41,26 @@ jobs:
         with:
           script: |
             const marker = '<!-- heroku-review-app -->';
-            const prNumber = context.payload.pull_request.number;
             const token = process.env.HEROKU_API_KEY;
             if (!token) {
               core.warning('HEROKU_API_KEY not set — skipping review-app comment.');
+              return;
+            }
+
+            // Resolve the PR this CI run belongs to (from the run payload, else by head branch).
+            const run = context.payload.workflow_run;
+            let prNumber = run.pull_requests?.[0]?.number;
+            if (!prNumber) {
+              const { data: prs } = await github.rest.pulls.list({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                head: `${context.repo.owner}:${run.head_branch}`,
+                state: 'open',
+              });
+              prNumber = prs[0]?.number;
+            }
+            if (!prNumber) {
+              core.info('No open PR for this CI run — nothing to comment.');
               return;
             }
 
@@ -53,7 +80,8 @@ jobs:
             // Resolve the pipeline id from its name.
             const pipeline = await heroku(`/pipelines/${process.env.PIPELINE_NAME}`);
 
-            // Poll for this PR's review app to finish building (~10 min max).
+            // CI is green, so Heroku is now building this PR's review app. Poll until it
+            // finishes (~10 min max).
             let reviewApp = null;
             for (let i = 0; i < 20; i++) {
               const apps = await heroku(`/pipelines/${pipeline.id}/review-apps`);

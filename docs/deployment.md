@@ -128,6 +128,12 @@ to look up a PR's Review App URL and post it as a comment. Create it with
 `heroku authorizations:create` and store it via `gh secret set HEROKU_API_KEY`. The CI
 workflow itself needs **no** secrets.
 
+Because Review Apps deploy only after CI is green, the comment workflow triggers on the CI
+run **completing successfully** (`workflow_run`), not on `pull_request` — so it starts
+polling Heroku when the build actually begins rather than wasting ~10 minutes waiting for a
+build that CI is still gating. (`workflow_run` always runs the copy on `main`, so edits to
+this workflow take effect only once merged.)
+
 ## Quick reference
 
 | Environment | Trigger         | Lifetime                 | Database            |
